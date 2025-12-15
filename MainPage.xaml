@@ -1,0 +1,386 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:local="clr-namespace:DesktopNotes"
+             x:Class="DesktopNotes.MainPage"
+             Title="Заметки">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto">
+
+        <!-- Хедер -->
+        <Frame Grid.Row="0"
+               BackgroundColor="{AppThemeBinding Light=#667eea, Dark=#5a67d8}"
+               Padding="20"
+               CornerRadius="0"
+               HasShadow="True">
+
+            <Grid ColumnDefinitions="*,Auto">
+
+                <!-- Заголовок -->
+                <HorizontalStackLayout Grid.Column="0" 
+                                       Spacing="10"
+                                       VerticalOptions="Center">
+                    <Label Text="📝"
+                           FontSize="28"
+                           VerticalOptions="Center" />
+                    <VerticalStackLayout Spacing="2">
+                        <Label Text="Notes App"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               TextColor="White" />
+                        <Label x:Name="HeaderCounter"
+                               Text="0 заметок"
+                               FontSize="12"
+                               TextColor="White"
+                               Opacity="0.9" />
+                    </VerticalStackLayout>
+                </HorizontalStackLayout>
+
+                <!-- Панель авторизации -->
+                <HorizontalStackLayout Grid.Column="1" 
+                                       Spacing="10"
+                                       VerticalOptions="Center">
+
+                    <!-- Панель пользователя (видна когда авторизован) -->
+                    <HorizontalStackLayout x:Name="UserPanel"
+                                           Spacing="15"
+                                           IsVisible="False">
+
+                        <!-- Информация о пользователе -->
+                        <Frame BackgroundColor="White"
+                               Padding="10,5"
+                               CornerRadius="15"
+                               HasShadow="False">
+                            <HorizontalStackLayout Spacing="8">
+                                <Image Source="user_icon.png"
+                                       WidthRequest="16"
+                                       HeightRequest="16"
+                                       VerticalOptions="Center" />
+                                <Label x:Name="UserNameLabel"
+                                       Text="Пользователь"
+                                       FontSize="14"
+                                       FontAttributes="Bold"
+                                       TextColor="#667eea"
+                                       VerticalOptions="Center" />
+                            </HorizontalStackLayout>
+                        </Frame>
+
+                        <!-- Кнопка профиля -->
+                        <Button x:Name="ProfileButton"
+                                Text="👤"
+                                FontSize="16"
+                                Padding="12"
+                                CornerRadius="20"
+                                BackgroundColor="White"
+                                TextColor="#667eea"
+                                Clicked="OnProfileClicked" />
+
+                        <!-- Кнопка выхода -->
+                        <Button x:Name="LogoutButton"
+                                Text="Выйти"
+                                FontSize="14"
+                                Padding="15,8"
+                                CornerRadius="20"
+                                BackgroundColor="White"
+                                TextColor="#667eea"
+                                Clicked="OnLogoutClicked" />
+                    </HorizontalStackLayout>
+
+                    <!-- Гостевая панель (видна когда не авторизован) -->
+                    <HorizontalStackLayout x:Name="GuestPanel"
+                                           Spacing="10"
+                                           IsVisible="False">
+                        <Button Text="Войти"
+                                Padding="15,8"
+                                CornerRadius="20"
+                                BackgroundColor="White"
+                                TextColor="#667eea"
+                                Clicked="OnLoginClicked" />
+                        <Button Text="Регистрация"
+                                Padding="15,8"
+                                CornerRadius="20"
+                                BackgroundColor="#4CAF50"
+                                TextColor="White"
+                                Clicked="OnRegisterClicked" />
+                    </HorizontalStackLayout>
+
+                </HorizontalStackLayout>
+            </Grid>
+        </Frame>
+
+        <!-- Панель добавления заметки -->
+        <Frame Grid.Row="1"
+               Margin="20,15,20,10"
+               Padding="20"
+               CornerRadius="15"
+               HasShadow="True"
+               BackgroundColor="{AppThemeBinding Light=White, Dark=#1E1E1E}"
+               IsVisible="{Binding IsAuthenticated, Source={x:Static local:App.AuthService}}">
+
+            <VerticalStackLayout Spacing="15">
+                <Label Text="Новая заметка"
+                       FontSize="18"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light=#333, Dark=White}" />
+
+                <Entry x:Name="TitleEntry"
+                       Placeholder="Заголовок заметки"
+                       FontSize="16"
+                       HeightRequest="45" />
+
+                <Editor x:Name="ArticleEditor"
+                        Placeholder="Содержание заметки..."
+                        AutoSize="TextChanges"
+                        MinimumHeightRequest="100"
+                        MaximumHeightRequest="200"
+                        FontSize="14" />
+
+                <Button x:Name="AddNoteButton"
+                        Text="📝 Добавить заметку"
+                        FontSize="16"
+                        FontAttributes="Bold"
+                        Padding="20,12"
+                        CornerRadius="10"
+                        BackgroundColor="{AppThemeBinding Light=#667eea, Dark=#5a67d8}"
+                        TextColor="White"
+                        Clicked="AddNote_Clicked" />
+            </VerticalStackLayout>
+        </Frame>
+
+        <!-- Заголовок списка заметок -->
+        <Grid Grid.Row="2"
+              Margin="20,0,20,10">
+            <Label Text="Все заметки"
+                   FontSize="16"
+                   FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=#666, Dark=#AAA}"
+                   VerticalOptions="Center" />
+
+            <Button x:Name="RefreshButton"
+                    Text="🔄 Обновить"
+                    FontSize="14"
+                    Padding="15,8"
+                    CornerRadius="15"
+                    BackgroundColor="Transparent"
+                    TextColor="{AppThemeBinding Light=#667eea, Dark=#64B5F6}"
+                    BorderColor="{AppThemeBinding Light=#667eea, Dark=#64B5F6}"
+                    BorderWidth="1"
+                    HorizontalOptions="End"
+                    Clicked="OnRefreshClicked" />
+        </Grid>
+
+        <!-- Список заметок -->
+        <RefreshView Grid.Row="3"
+                     Margin="0,0,0,10"
+                     IsRefreshing="{Binding IsLoading, Source={RelativeSource AncestorType={x:Type ContentPage}}}"
+                     RefreshColor="{AppThemeBinding Light=#667eea, Dark=#64B5F6}"
+                     Command="{Binding LoadNotesCommand}">
+
+            <CollectionView x:Name="NotesList"
+                            SelectionMode="Single"
+                            SelectionChanged="NotesList_SelectionChanged"
+                            ItemsSource="{Binding Notes}">
+
+                <!-- Шаблон пустого состояния -->
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout HorizontalOptions="Center"
+                                         VerticalOptions="Center"
+                                         Spacing="20"
+                                         Padding="40">
+                        <Image Source="empty_notes.png"
+                               WidthRequest="120"
+                               HeightRequest="120"
+                               Opacity="0.5" />
+                        <Label Text="Заметок пока нет"
+                               FontSize="18"
+                               FontAttributes="Bold"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{AppThemeBinding Light=#666, Dark=#AAA}" />
+                        <Label Text="Будьте первым, кто добавит заметку!"
+                               FontSize="14"
+                               HorizontalTextAlignment="Center"
+                               TextColor="{AppThemeBinding Light=#888, Dark=#777}" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+
+                <!-- Шаблон заметки -->
+                <CollectionView.ItemTemplate>
+                    <DataTemplate>
+                        <Frame Margin="20,5,20,5"
+                               Padding="20"
+                               CornerRadius="15"
+                               HasShadow="True"
+                               BackgroundColor="{AppThemeBinding Light=White, Dark=#2D2D2D}">
+
+                            <Grid RowDefinitions="Auto,Auto,Auto">
+
+                                <!-- Заголовок и бейдж -->
+                                <Grid Grid.Row="0"
+                                      ColumnDefinitions="*,Auto">
+
+                                    <Label Grid.Column="0"
+                                           Text="{Binding Title}"
+                                           FontSize="18"
+                                           FontAttributes="Bold"
+                                           TextColor="{AppThemeBinding Light=#333, Dark=White}"
+                                           LineBreakMode="TailTruncation" />
+
+                                    <!-- Бейдж "моя заметка" -->
+                                    <Frame Grid.Column="1"
+                                           BackgroundColor="{AppThemeBinding Light=#E3F2FD, Dark=#0D47A1}"
+                                           Padding="8,3"
+                                           CornerRadius="8"
+                                           IsVisible="{Binding IsMyNote}">
+                                        <Label Text="Моя"
+                                               FontSize="11"
+                                               FontAttributes="Bold"
+                                               TextColor="{AppThemeBinding Light=#1976D2, Dark=#64B5F6}" />
+                                    </Frame>
+                                </Grid>
+
+                                <!-- Содержание -->
+                                <Label Grid.Row="1"
+                                       Text="{Binding ShortArticle}"
+                                       Margin="0,10,0,0"
+                                       FontSize="14"
+                                       TextColor="{AppThemeBinding Light=#666, Dark=#CCC}"
+                                       LineBreakMode="TailTruncation"
+                                       MaxLines="3" />
+
+                                <!-- Мета-информация -->
+                                <Grid Grid.Row="2"
+                                      Margin="0,15,0,0"
+                                      ColumnDefinitions="*,Auto">
+
+                                    <!-- Автор и дата -->
+                                    <HorizontalStackLayout Grid.Column="0"
+                                                           Spacing="15">
+                                        <HorizontalStackLayout Spacing="5">
+                                            <Image Source="user_small.png"
+                                                   WidthRequest="12"
+                                                   HeightRequest="12"
+                                                   VerticalOptions="Center" />
+                                            <Label Text="{Binding Author}"
+                                                   FontSize="12"
+                                                   TextColor="{AppThemeBinding Light=#888, Dark=#999}" />
+                                        </HorizontalStackLayout>
+
+                                        <HorizontalStackLayout Spacing="5">
+                                            <Image Source="calendar.png"
+                                                   WidthRequest="12"
+                                                   HeightRequest="12"
+                                                   VerticalOptions="Center" />
+                                            <Label Text="{Binding CreatedString}"
+                                                   FontSize="12"
+                                                   TextColor="{AppThemeBinding Light=#888, Dark=#999}" />
+                                        </HorizontalStackLayout>
+                                    </HorizontalStackLayout>
+
+                                    <!-- Кнопка комментариев -->
+                                    <Button Grid.Column="1"
+                                            Text="💬"
+                                            FontSize="14"
+                                            Padding="12,6"
+                                            CornerRadius="10"
+                                            BackgroundColor="Transparent"
+                                            TextColor="{AppThemeBinding Light=#667eea, Dark=#64B5F6}"
+                                            BorderColor="{AppThemeBinding Light=#667eea, Dark=#64B5F6}"
+                                            BorderWidth="1"
+                                            Command="{Binding Source={RelativeSource AncestorType={x:Type CollectionView}}, 
+                                                             Path=BindingContext.OpenCommentsCommand}"
+                                            CommandParameter="{Binding NoteId}" />
+                                </Grid>
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+            </CollectionView>
+        </RefreshView>
+
+        <!-- Панель статистики внизу -->
+        <Frame Grid.Row="4"
+       BackgroundColor="{AppThemeBinding Light=#F5F5F5, Dark=#1A1A1A}"
+       Padding="20,15"
+       CornerRadius="20"
+       HasShadow="True"
+       Margin="0">
+
+            <Grid ColumnDefinitions="*,*,*">
+
+                <!-- Всего заметок -->
+                <VerticalStackLayout Grid.Column="0"
+                             HorizontalOptions="Center"
+                             Spacing="5">
+                    <Label Text="ВСЕГО"
+                   FontSize="11"
+                   TextColor="{AppThemeBinding Light=#666, Dark=#AAA}"
+                   FontAttributes="Bold"
+                   HorizontalTextAlignment="Center" />
+                    <Label x:Name="TotalNotesLabel"
+                   Text="0"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=#2196F3, Dark=#64B5F6}"
+                   HorizontalTextAlignment="Center" />
+                    <Label Text="заметок"
+                   FontSize="12"
+                   TextColor="{AppThemeBinding Light=#666, Dark=#AAA}"
+                   HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+
+                <!-- Мои заметки -->
+                <VerticalStackLayout Grid.Column="1"
+                             HorizontalOptions="Center"
+                             Spacing="5">
+                    <Label Text="МОИ"
+                   FontSize="11"
+                   TextColor="{AppThemeBinding Light=#666, Dark=#AAA}"
+                   FontAttributes="Bold"
+                   HorizontalTextAlignment="Center" />
+                    <Label x:Name="MyNotesLabel"
+                   Text="0"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=#4CAF50, Dark=#81C784}"
+                   HorizontalTextAlignment="Center" />
+                    <Label Text="заметок"
+                   FontSize="12"
+                   TextColor="{AppThemeBinding Light=#666, Dark=#AAA}"
+                   HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+
+                <!-- Заметки сегодня -->
+                <VerticalStackLayout Grid.Column="2"
+                             HorizontalOptions="Center"
+                             Spacing="5">
+                    <Label Text="СЕГОДНЯ"
+                   FontSize="11"
+                   TextColor="{AppThemeBinding Light=#666, Dark=#AAA}"
+                   FontAttributes="Bold"
+                   HorizontalTextAlignment="Center" />
+                    <Label x:Name="TodayNotesLabel"
+                   Text="0"
+                   FontSize="28"
+                   FontAttributes="Bold"
+                   TextColor="{AppThemeBinding Light=#FF9800, Dark=#FFB74D}"
+                   HorizontalTextAlignment="Center" />
+                    <Label Text="заметок"
+                   FontSize="12"
+                   TextColor="{AppThemeBinding Light=#666, Dark=#AAA}"
+                   HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Grid>
+        </Frame>
+        <!-- Индикатор загрузки -->
+        <ActivityIndicator x:Name="LoadingIndicator"
+                           Grid.RowSpan="5"
+                           IsVisible="False"
+                           IsRunning="False"
+                           Color="{AppThemeBinding Light=#667eea, Dark=#64B5F6}"
+                           HorizontalOptions="Center"
+                           VerticalOptions="Center"
+                           WidthRequest="50"
+                           HeightRequest="50" />
+
+    </Grid>
+</ContentPage>

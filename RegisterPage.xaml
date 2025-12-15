@@ -1,0 +1,179 @@
+﻿<?xml version="1.0" encoding="UTF-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DesktopNotes.RegisterPage"
+             Title="Регистрация">
+
+    <ContentPage.Content>
+        <ScrollView>
+            <StackLayout Padding="30" Spacing="20">
+                <!-- Заголовок -->
+                <StackLayout Spacing="10" HorizontalOptions="Center">
+                    <Label Text="📝" 
+                           FontSize="50"
+                           HorizontalOptions="Center" />
+                    <Label Text="Регистрация" 
+                           FontSize="28" 
+                           FontAttributes="Bold" 
+                           TextColor="#2C3E50"
+                           HorizontalOptions="Center" />
+                </StackLayout>
+
+                <!-- Форма регистрации -->
+                <Frame BackgroundColor="White"
+                       BorderColor="#ECF0F1"
+                       CornerRadius="15"
+                       Padding="25"
+                       HasShadow="True">
+                    <StackLayout Spacing="15">
+                        <!-- Поле логина -->
+                        <StackLayout Spacing="5">
+                            <Label Text="Логин" 
+                                   FontSize="14" 
+                                   TextColor="#34495E" />
+                            <Frame BackgroundColor="#F8F9FA"
+                                   BorderColor="#E9ECEF"
+                                   CornerRadius="10"
+                                   Padding="0">
+                                <Entry x:Name="LoginEntry" 
+                                       Placeholder="Придумайте логин"
+                                       PlaceholderColor="#ADB5BD"
+                                       FontSize="16"
+                                       TextColor="#2C3E50"
+                                       HeightRequest="50"
+                                       Margin="15,10" />
+                            </Frame>
+                        </StackLayout>
+
+                        <!-- Поле пароля -->
+                        <StackLayout Spacing="5">
+                            <Label Text="Пароль" 
+                                   FontSize="14" 
+                                   TextColor="#34495E" />
+                            <Frame BackgroundColor="#F8F9FA"
+                                   BorderColor="#E9ECEF"
+                                   CornerRadius="10"
+                                   Padding="0">
+                                <Entry x:Name="PasswordEntry" 
+                                       Placeholder="Придумайте пароль"
+                                       PlaceholderColor="#ADB5BD"
+                                       FontSize="16"
+                                       TextColor="#2C3E50"
+                                       HeightRequest="50"
+                                       Margin="15,10"
+                                       IsPassword="True" />
+                            </Frame>
+                        </StackLayout>
+
+                        <!-- Подтверждение пароля -->
+                        <StackLayout Spacing="5">
+                            <Label Text="Подтвердите пароль" 
+                                   FontSize="14" 
+                                   TextColor="#34495E" />
+                            <Frame BackgroundColor="#F8F9FA"
+                                   BorderColor="#E9ECEF"
+                                   CornerRadius="10"
+                                   Padding="0">
+                                <Entry x:Name="ConfirmPasswordEntry" 
+                                       Placeholder="Повторите пароль"
+                                       PlaceholderColor="#ADB5BD"
+                                       FontSize="16"
+                                       TextColor="#2C3E50"
+                                       HeightRequest="50"
+                                       Margin="15,10"
+                                       IsPassword="True" />
+                            </Frame>
+                        </StackLayout>
+
+                        <!-- Кнопка регистрации -->
+                        <Button Text="✅ Зарегистрироваться" 
+                                Clicked="OnRegisterClicked"
+                                BackgroundColor="#2ECC71"
+                                TextColor="White"
+                                CornerRadius="10"
+                                HeightRequest="50"
+                                FontSize="18"
+                                FontAttributes="Bold"
+                                Margin="0,10,0,0" />
+
+                        <!-- Ссылка на вход -->
+                        <Label Text="Уже есть аккаунт? Войти" 
+                               FontSize="14"
+                               TextColor="#3498DB"
+                               HorizontalOptions="Center">
+                            <Label.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnLoginTapped" />
+                            </Label.GestureRecognizers>
+                        </Label>
+                    </StackLayout>
+                </Frame>
+
+                <!-- Сообщения об ошибках -->
+                <Frame x:Name="ErrorFrame"
+                       BackgroundColor="#FDEDED"
+                       BorderColor="#F5B7B1"
+                       CornerRadius="10"
+                       Padding="15"
+                       IsVisible="False">
+                    <StackLayout Orientation="Horizontal" Spacing="10">
+                        <Label Text="❌" 
+                               FontSize="16"
+                               VerticalOptions="Center" />
+                        <Label x:Name="ErrorLabel"
+                               Text=""
+                               FontSize="14"
+                               TextColor="#C0392B"
+                               VerticalOptions="Center"
+                               LineBreakMode="WordWrap" />
+                    </StackLayout>
+                </Frame>
+
+                <!-- Сообщения об успехе -->
+                <Frame x:Name="SuccessFrame"
+                       BackgroundColor="#D4EDDA"
+                       BorderColor="#C3E6CB"
+                       CornerRadius="10"
+                       Padding="15"
+                       IsVisible="False">
+                    <StackLayout Orientation="Horizontal" Spacing="10">
+                        <Label Text="✅" 
+                               FontSize="16"
+                               VerticalOptions="Center" />
+                        <Label x:Name="SuccessLabel"
+                               Text=""
+                               FontSize="14"
+                               TextColor="#155724"
+                               VerticalOptions="Center"
+                               LineBreakMode="WordWrap" />
+                    </StackLayout>
+                </Frame>
+
+                <!-- Индикатор загрузки -->
+                <ActivityIndicator x:Name="LoadingIndicator" 
+                                   IsVisible="False" 
+                                   IsRunning="False"
+                                   Color="#2ECC71"
+                                   HorizontalOptions="Center" />
+
+                <!-- Требования к паролю -->
+                <Frame BackgroundColor="#F8F9FA"
+                       BorderColor="#E9ECEF"
+                       CornerRadius="10"
+                       Padding="15">
+                    <StackLayout Spacing="5">
+                        <Label Text="Требования к паролю:" 
+                               FontSize="14" 
+                               FontAttributes="Bold"
+                               TextColor="#6C757D" />
+                        <Label Text="• Минимум 6 символов" 
+                               FontSize="12" 
+                               TextColor="#6C757D" />
+                        <Label Text="• Желательно использовать буквы и цифры" 
+                               FontSize="12" 
+                               TextColor="#6C757D" />
+                    </StackLayout>
+                </Frame>
+            </StackLayout>
+        </ScrollView>
+    </ContentPage.Content>
+</ContentPage>

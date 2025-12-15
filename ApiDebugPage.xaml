@@ -1,0 +1,46 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="DesktopNotes.ApiDebugPage"
+             Title="Отладка API">
+
+    <ContentPage.Content>
+        <ScrollView>
+            <StackLayout Padding="20" Spacing="15">
+                <!-- Заголовок -->
+                <Label Text="🔍 Отладка API" 
+                       FontSize="24" 
+                       FontAttributes="Bold" 
+                       HorizontalOptions="Center" />
+
+                <!-- Результаты отладки -->
+                <Label x:Name="DebugLabel" 
+                       FontSize="12"
+                       FontFamily="Courier New"
+                       LineBreakMode="WordWrap"
+                       TextColor="Black"
+                       BackgroundColor="LightGray"
+                       Padding="10" />
+
+                <!-- Кнопки -->
+                <StackLayout Spacing="10">
+                    <Button Text="← Назад" 
+                            Clicked="OnBackClicked"
+                            BackgroundColor="#3498DB"
+                            TextColor="White"
+                            CornerRadius="8"
+                            HeightRequest="45"
+                            FontSize="16" />
+
+                    <Button Text="🔄 Обновить тест" 
+                            Clicked="OnRefreshClicked"
+                            BackgroundColor="#2ECC71"
+                            TextColor="White"
+                            CornerRadius="8"
+                            HeightRequest="45"
+                            FontSize="16" />
+                </StackLayout>
+            </StackLayout>
+        </ScrollView>
+    </ContentPage.Content>
+</ContentPage>
